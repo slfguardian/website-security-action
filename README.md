@@ -77,6 +77,15 @@ The scan looks at the site the way a visitor would. It checks HTTPS and redirect
 - Sample report: https://slfguardian.com/sample-report
 - Free security tools (header, cookie, DNS, TLS and other checkers): https://slfguardian.com/tools
 
+Individual free checkers:
+
+- [Security Headers Checker](https://slfguardian.com/security-headers-checker)
+- [CSP Header Checker](https://slfguardian.com/csp-header-checker)
+- [SSL/TLS Checker](https://slfguardian.com/ssl-tls-checker)
+- [DMARC Checker](https://slfguardian.com/dmarc-checker)
+- [CORS Header Checker](https://slfguardian.com/cors-header-checker)
+- [Cookie Security Checker](https://slfguardian.com/cookie-security-checker)
+
 ## License
 
 [MIT](LICENSE)
