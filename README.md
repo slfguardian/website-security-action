@@ -75,6 +75,7 @@ The scan looks at the site the way a visitor would. It checks HTTPS and redirect
 - Free website scan: https://slfguardian.com/scan
 - Periodic security monitoring: https://slfguardian.com/security
 - Sample report: https://slfguardian.com/sample-report
+- Free security tools (header, cookie, DNS, TLS and other checkers): https://slfguardian.com/tools
 
 ## License
 
