@@ -1,0 +1,47 @@
+name: "SLF Guardian Website Security"
+description: "Scan a public website from the outside and report its security score, grade and findings in the job summary."
+author: "SLF Guardian"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  domain:
+    description: "Domain to scan, for example example.com. A full URL such as https://example.com/ is accepted and reduced to the domain."
+    required: true
+  min-score:
+    description: "Minimum security score (0-100) required to pass. The step fails if the score is lower."
+    required: false
+    default: "0"
+  fail-on-high:
+    description: "Fail the step if the scan reports any high or critical finding (true/false)."
+    required: false
+    default: "false"
+
+outputs:
+  score:
+    description: "Security score from 0 to 100."
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: "Letter grade from A to F."
+    value: ${{ steps.scan.outputs.grade }}
+  findings-count:
+    description: "Number of findings reported by the scan."
+    value: ${{ steps.scan.outputs.findings-count }}
+  report-url:
+    description: "Link to the free scan result for the domain on slfguardian.com."
+    value: ${{ steps.scan.outputs.report-url }}
+  badge-url:
+    description: "Link to the live SVG security badge for the domain."
+    value: ${{ steps.scan.outputs.badge-url }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        SLF_DOMAIN: ${{ inputs.domain }}
+        SLF_MIN_SCORE: ${{ inputs.min-score }}
+        SLF_FAIL_ON_HIGH: ${{ inputs.fail-on-high }}
+      run: bash "$GITHUB_ACTION_PATH/scan.sh"

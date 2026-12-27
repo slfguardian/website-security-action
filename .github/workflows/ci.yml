@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan slfguardian.com with min-score 80
+        id: scan
+        uses: ./
+        with:
+          domain: slfguardian.com
+          min-score: "80"
+
+      - name: Check outputs
+        shell: bash
+        env:
+          SCORE: ${{ steps.scan.outputs.score }}
+          GRADE: ${{ steps.scan.outputs.grade }}
+          FINDINGS: ${{ steps.scan.outputs.findings-count }}
+          REPORT: ${{ steps.scan.outputs.report-url }}
+          BADGE: ${{ steps.scan.outputs.badge-url }}
+        run: |
+          echo "score=$SCORE grade=$GRADE findings=$FINDINGS"
+          echo "report=$REPORT"
+          echo "badge=$BADGE"
+          [[ "$SCORE" =~ ^[0-9]+$ ]] && [ "$SCORE" -ge 80 ]
+          [ -n "$GRADE" ]
+          [[ "$FINDINGS" =~ ^[0-9]+$ ]]
+          [ "$REPORT" = "https://slfguardian.com/scan?domain=slfguardian.com" ]
+          [ "$BADGE" = "https://slfguardian.com/badge/slfguardian.com.svg" ]
+
+      - name: Full URL input is reduced to the domain
+        id: url
+        uses: ./
+        with:
+          domain: https://example.com/
+
+      - name: Check URL normalization
+        shell: bash
+        env:
+          REPORT: ${{ steps.url.outputs.report-url }}
+        run: |
+          [ "$REPORT" = "https://slfguardian.com/scan?domain=example.com" ]
+
+      - name: Threshold above the score fails the step
+        id: threshold
+        continue-on-error: true
+        uses: ./
+        with:
+          domain: example.com
+          min-score: "100"
+
+      - name: Check threshold failure
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.threshold.outcome }}
+        run: |
+          echo "outcome=$OUTCOME"
+          [ "$OUTCOME" = "failure" ]
+
+      - name: Invalid domain fails the step
+        id: invalid
+        continue-on-error: true
+        uses: ./
+        with:
+          domain: "not a domain!"
+
+      - name: Check invalid domain failure
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.invalid.outcome }}
+        run: |
+          echo "outcome=$OUTCOME"
+          [ "$OUTCOME" = "failure" ]
